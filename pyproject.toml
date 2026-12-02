@@ -14,6 +14,8 @@ dependencies = [
     "nbstripout",
     "plotly>=7.1.0",
     "statsforecast>=2.0.1",
+    "xgboost>=3.2.0",
+    "lightgbm>=4.7.0",
 ]
 
 [build-system]

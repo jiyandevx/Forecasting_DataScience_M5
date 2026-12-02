@@ -237,7 +237,8 @@ def _x_coef(fit) -> np.ndarray:
 
 
 def fit_forecast(task: dict) -> dict:
-    """task: kind, y (train array), X ((n + h) x k array with train rows then future rows, or None), h, order.
+    """task: kind, y (train array), X ((n + h) x k array with train rows then future rows, or None), h, order,
+    D (sarima only: weekly difference fixed to 0 or 1; None = seasonal test decides).
     kinds: 'snaive', 'ets', 'ets_reg_log', 'ets_reg_raw', 'arima_wdiff', 'arima_wdiff_fixed', 'sarima'.
     Returns forecast, aicc, arma orders, innovation residuals, kept column indexes."""
     _quiet()
@@ -304,7 +305,7 @@ def fit_forecast(task: dict) -> dict:
             out["kept"], out["n_x"] = kept, len(kept)
             if kept:
                 xt, xf = X[:n, kept], X[n:, kept]
-        fit = AutoARIMA(season_length=m).fit(y, X=xt)
+        fit = AutoARIMA(season_length=m, D=task.get("D")).fit(y, X=xt)     # D=None: seasonal test decides
         out.update(forecast=fit.predict(h=h, X=xf)["mean"], aicc=fit.model_["aicc"], arma=tuple(fit.model_["arma"]),
                    residuals=fit.model_["residuals"], coef_x=_x_coef(fit))
         return out
